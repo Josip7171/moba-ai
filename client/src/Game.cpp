@@ -1,5 +1,8 @@
 #include "Game.hpp"
 
+#include "shared/config.hpp"
+
+#include <cmath>
 #include <iostream>
 
 bool Game::init() {
@@ -37,6 +40,11 @@ bool Game::init() {
         return false;
     }
 
+    player_position = {
+        shared::config::world_width * 0.5f,
+        shared::config::world_height * 0.5f
+    };
+
     running = true;
     return true;
 }
@@ -51,16 +59,42 @@ void Game::handle_events() {
 }
 
 void Game::update(float dt) {
-    (void)dt;
+    float move_x = 0.0f;
+    float move_y = 0.0f;
+
+    const bool* keyboard_state = SDL_GetKeyboardState(nullptr);
+    if (keyboard_state[SDL_SCANCODE_W]) {
+        move_y -= 1.0f;
+    }
+    if (keyboard_state[SDL_SCANCODE_S]) {
+        move_y += 1.0f;
+    }
+    if (keyboard_state[SDL_SCANCODE_A]) {
+        move_x -= 1.0f;
+    }
+    if (keyboard_state[SDL_SCANCODE_D]) {
+        move_x += 1.0f;
+    }
+
+    const float length = std::sqrt((move_x * move_x) + (move_y * move_y));
+    if (length > 0.0f) {
+        move_x /= length;
+        move_y /= length;
+    }
+
+    player_position.x += move_x * shared::config::move_speed * dt;
+    player_position.y += move_y * shared::config::move_speed * dt;
 }
 
 void Game::render() {
     SDL_SetRenderDrawColor(renderer, 18, 18, 24, 255);
     SDL_RenderClear(renderer);
 
+    const shared::Vec2 camera_position = player_position;
+
     const SDL_Rect player_rect{
-        (screen_width - player_width) / 2,
-        (screen_height - player_height) / 2,
+        static_cast<int>(player_position.x - camera_position.x + (screen_width * 0.5f) - (player_width * 0.5f)),
+        static_cast<int>(player_position.y - camera_position.y + (screen_height * 0.5f) - (player_height * 0.5f)),
         player_width,
         player_height
     };

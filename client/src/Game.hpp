@@ -2,6 +2,8 @@
 
 #include <SDL.h>
 
+#include "shared/types.hpp"
+
 class Game {
 public:
     bool init();
@@ -21,4 +23,5 @@ private:
     bool running = false;
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
+    shared::Vec2 player_position {};
 };
