@@ -12,8 +12,8 @@ bool Game::init() {
         "moba-ai client",
         SDL_WINDOWPOS_CENTERED,
         SDL_WINDOWPOS_CENTERED,
-        1280,
-        720,
+        screen_width,
+        screen_height,
         SDL_WINDOW_SHOWN
     );
 
@@ -57,6 +57,17 @@ void Game::update(float dt) {
 void Game::render() {
     SDL_SetRenderDrawColor(renderer, 18, 18, 24, 255);
     SDL_RenderClear(renderer);
+
+    const SDL_Rect player_rect{
+        (screen_width - player_width) / 2,
+        (screen_height - player_height) / 2,
+        player_width,
+        player_height
+    };
+
+    SDL_SetRenderDrawColor(renderer, 80, 200, 120, 255);
+    SDL_RenderFillRect(renderer, &player_rect);
+
     SDL_RenderPresent(renderer);
 }
 
