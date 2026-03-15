@@ -84,6 +84,26 @@ void Game::update(float dt) {
 
     player_position.x += move_x * shared::config::move_speed * dt;
     player_position.y += move_y * shared::config::move_speed * dt;
+
+    const shared::Vec2 camera_position = player_position;
+
+    int mouse_screen_x = 0;
+    int mouse_screen_y = 0;
+    SDL_GetMouseState(&mouse_screen_x, &mouse_screen_y);
+
+    mouse_world_position.x = camera_position.x + static_cast<float>(mouse_screen_x) - (screen_width * 0.5f);
+    mouse_world_position.y = camera_position.y + static_cast<float>(mouse_screen_y) - (screen_height * 0.5f);
+
+    aim_direction.x = mouse_world_position.x - player_position.x;
+    aim_direction.y = mouse_world_position.y - player_position.y;
+
+    const float aim_length = std::sqrt(
+        (aim_direction.x * aim_direction.x) + (aim_direction.y * aim_direction.y)
+    );
+    if (aim_length > 0.0f) {
+        aim_direction.x /= aim_length;
+        aim_direction.y /= aim_length;
+    }
 }
 
 void Game::render() {
@@ -91,16 +111,27 @@ void Game::render() {
     SDL_RenderClear(renderer);
 
     const shared::Vec2 camera_position = player_position;
+    const float player_screen_x = player_position.x - camera_position.x + (screen_width * 0.5f);
+    const float player_screen_y = player_position.y - camera_position.y + (screen_height * 0.5f);
 
     const SDL_Rect player_rect{
-        static_cast<int>(player_position.x - camera_position.x + (screen_width * 0.5f) - (player_width * 0.5f)),
-        static_cast<int>(player_position.y - camera_position.y + (screen_height * 0.5f) - (player_height * 0.5f)),
+        static_cast<int>(player_screen_x - (player_width * 0.5f)),
+        static_cast<int>(player_screen_y - (player_height * 0.5f)),
         player_width,
         player_height
     };
 
     SDL_SetRenderDrawColor(renderer, 80, 200, 120, 255);
     SDL_RenderFillRect(renderer, &player_rect);
+
+    SDL_SetRenderDrawColor(renderer, 240, 240, 120, 255);
+    SDL_RenderDrawLine(
+        renderer,
+        static_cast<int>(player_screen_x),
+        static_cast<int>(player_screen_y),
+        static_cast<int>(player_screen_x + (aim_direction.x * aim_indicator_length)),
+        static_cast<int>(player_screen_y + (aim_direction.y * aim_indicator_length))
+    );
 
     SDL_RenderPresent(renderer);
 }
