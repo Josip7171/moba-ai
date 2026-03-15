@@ -1,6 +1,7 @@
 find_package(SDL2 REQUIRED)
 
 add_executable(client
+    src/Game.cpp
     src/main.cpp
 )
 
